@@ -399,6 +399,8 @@ document.addEventListener('DOMContentLoaded', function() {
        Grid rendering
        ==================================================== */
 
+    var isDragging = false;
+
     function renderGrid() {
         if (!currentArea) return;
         var a = AREAS[currentArea];
@@ -436,17 +438,44 @@ document.addEventListener('DOMContentLoaded', function() {
                         var bInfo = BUILDINGS[selectedTool];
                         if (bInfo && st.coins < bInfo.cost) tile.classList.add('no-afford');
                     }
-                    (function(row, col, tileEl) {
-                        tileEl.addEventListener('click', function() { handleTileClick(row, col); });
-                        tileEl.addEventListener('mouseenter', function() { showGhost(tileEl, row, col); });
-                        tileEl.addEventListener('mouseleave', function() { clearGhost(tileEl); });
-                        tileEl.addEventListener('contextmenu', function(e) { e.preventDefault(); removeBuildingAt(row, col); });
-                    })(r, c, tile);
+                    attachTileEvents(tile, r, c);
                 }
                 $grid.appendChild(tile);
             }
         }
     }
+
+    function attachTileEvents(tile, r, c) {
+        tile.addEventListener('mousedown', function(e) {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            isDragging = true;
+            $grid.classList.add('dragging');
+            paintTile(tile, r, c);
+        });
+        tile.addEventListener('mouseenter', function() {
+            if (isDragging) {
+                paintTile(tile, r, c);
+            } else {
+                showGhost(tile, r, c);
+            }
+        });
+        tile.addEventListener('mouseleave', function() {
+            if (!isDragging) clearGhost(tile);
+        });
+        tile.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            eraseTile(tile, r, c);
+        });
+    }
+
+    document.addEventListener('mouseup', function() {
+        if (isDragging) {
+            isDragging = false;
+            $grid.classList.remove('dragging');
+            saveState();
+        }
+    });
 
     function showGhost(tile, r, c) {
         clearGhost(tile);
@@ -469,35 +498,42 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     /* ====================================================
-       Building placement
+       Building placement (single-tile, efficient for drag)
        ==================================================== */
 
-    function handleTileClick(r, c) {
+    function paintTile(tile, r, c) {
         if (!currentArea) return;
         var st = areaState(currentArea);
         var key = r + ',' + c;
 
         if (selectedTool === 'eraser') {
-            removeBuildingAt(r, c);
+            eraseTile(tile, r, c);
             return;
         }
 
-        if (st.buildings[key]) {
-            removeBuildingAt(r, c);
-            return;
-        }
+        if (st.buildings[key]) return;
 
         var b = BUILDINGS[selectedTool];
         if (!b || st.coins < b.cost) return;
 
         st.buildings[key] = selectedTool;
         st.coins -= b.cost;
-        saveState();
-        renderGrid();
+
+        clearGhost(tile);
+        var existing = tile.querySelector('.building');
+        if (existing) existing.remove();
+        var bDiv = document.createElement('div');
+        bDiv.className = 'building';
+        bDiv.innerHTML = BSVG[selectedTool];
+        tile.appendChild(bDiv);
+
+        tile.classList.remove('no-afford');
+
+        if (!isDragging) saveState();
         updateDetailStats();
     }
 
-    function removeBuildingAt(r, c) {
+    function eraseTile(tile, r, c) {
         if (!currentArea) return;
         var st = areaState(currentArea);
         var key = r + ',' + c;
@@ -506,8 +542,11 @@ document.addEventListener('DOMContentLoaded', function() {
         var b = BUILDINGS[bType];
         if (b) st.coins += Math.floor(b.cost / 2);
         delete st.buildings[key];
-        saveState();
-        renderGrid();
+
+        var existing = tile.querySelector('.building');
+        if (existing) existing.remove();
+
+        if (!isDragging) saveState();
         updateDetailStats();
     }
 
