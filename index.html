@@ -3,233 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tokyo Explorer</title>
+    <title>Tokyo Builder</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app">
+        <!-- ── Sidebar ── -->
         <div id="sidebar">
-            <div id="sidebar-header">
-                <h1>&#x1F5FE; Tokyo Explorer</h1>
-                <input type="text" id="search" placeholder="Search neighborhoods..." autocomplete="off">
+            <!-- Overview sidebar -->
+            <div id="sidebar-overview">
+                <div id="sidebar-head">
+                    <h1>&#x1F3EF; Tokyo Builder</h1>
+                    <div id="global-stats">
+                        <span id="g-coins" title="Coins">&#x1F4B0; 0</span>
+                        <span id="g-pop" title="Population">&#x1F465; 0</span>
+                    </div>
+                </div>
+                <input type="text" id="search" placeholder="Search areas..." autocomplete="off">
+                <ul id="area-list"></ul>
             </div>
-            <ul id="area-list"></ul>
+            <!-- Detail sidebar -->
+            <div id="sidebar-detail">
+                <button id="back-btn">&larr; Back to Map</button>
+                <div id="detail-info">
+                    <h2 id="d-title"></h2>
+                    <p id="d-jp"></p>
+                </div>
+                <div id="detail-stats">
+                    <div class="dstat"><span class="dstat-val" id="d-coins">1000</span><span class="dstat-lbl">Coins &#x1F4B0;</span></div>
+                    <div class="dstat"><span class="dstat-val" id="d-pop">0</span><span class="dstat-lbl">Pop &#x1F465;</span></div>
+                    <div class="dstat"><span class="dstat-val" id="d-bcount">0</span><span class="dstat-lbl">Buildings &#x1F3E0;</span></div>
+                </div>
+                <h3 class="palette-title">Build</h3>
+                <div id="tool-palette"></div>
+                <div id="tool-info">
+                    <span id="tool-name">House</span>
+                    <span id="tool-cost">&#x1F4B0; 50</span>
+                </div>
+            </div>
         </div>
 
-        <div id="map-container">
-            <div id="map-viewport">
-                <svg id="tokyo-map" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">
-                    <!-- water / bay -->
-                    <rect x="0" y="0" width="1200" height="900" fill="#d4eef7"/>
-                    <path d="M0 600 Q300 550 500 620 Q700 700 900 640 Q1050 600 1200 650 L1200 900 L0 900Z" fill="#a8d8ea" opacity="0.6"/>
-                    <path d="M0 680 Q200 640 450 700 Q650 760 850 710 Q1000 680 1200 720 L1200 900 L0 900Z" fill="#89c4e1" opacity="0.5"/>
-
-                    <!-- tiny wave details -->
-                    <g class="waves" opacity="0.3">
-                        <path d="M100 750 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
-                        <path d="M300 780 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
-                        <path d="M600 770 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
-                        <path d="M850 740 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
-                        <path d="M500 810 q15-6 30 0 q15 6 30 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
-                        <path d="M750 800 q15-6 30 0 q15 6 30 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
-                    </g>
-
-                    <!-- land mass -->
-                    <path d="M0 0 L1200 0 L1200 580 Q1050 540 900 580 Q700 640 500 560 Q300 490 150 540 Q70 570 0 550Z" fill="#e8f5e9"/>
-
-                    <!-- parks / green patches -->
-                    <ellipse cx="460" cy="220" rx="50" ry="30" fill="#a5d6a7" opacity="0.5"/>
-                    <ellipse cx="310" cy="310" rx="35" ry="20" fill="#a5d6a7" opacity="0.4"/>
-                    <ellipse cx="620" cy="140" rx="40" ry="25" fill="#a5d6a7" opacity="0.5"/>
-                    <circle cx="195" cy="250" r="25" fill="#a5d6a7" opacity="0.4"/>
-
-                    <!-- rail lines -->
-                    <g id="rail-lines" opacity="0.35">
-                        <!-- Yamanote-ish loop -->
-                        <ellipse cx="520" cy="340" rx="250" ry="180" fill="none" stroke="#43a047" stroke-width="4" stroke-dasharray="8 4"/>
-                        <!-- Chuo line -->
-                        <line x1="80" y1="340" x2="800" y2="340" stroke="#e65100" stroke-width="3" stroke-dasharray="6 4"/>
-                    </g>
-
-                    <!-- === NEIGHBORHOOD AREAS === -->
-                    <g id="areas">
-                        <!-- Shinjuku -->
-                        <g class="area" data-id="shinjuku" cursor="pointer">
-                            <path d="M280 280 Q310 260 350 270 Q370 290 360 320 Q340 340 310 340 Q280 330 270 310Z" fill="#ffccbc" stroke="#ff8a65" stroke-width="2"/>
-                            <!-- skyscraper icons -->
-                            <rect x="300" y="278" width="8" height="30" rx="2" fill="#ff8a65" opacity="0.7"/>
-                            <rect x="312" y="272" width="8" height="36" rx="2" fill="#ff8a65" opacity="0.7"/>
-                            <rect x="324" y="282" width="8" height="26" rx="2" fill="#ff8a65" opacity="0.7"/>
-                            <text x="315" y="325" text-anchor="middle" class="area-label">Shinjuku</text>
+        <!-- ── Main area ── -->
+        <div id="main">
+            <!-- Overview: SVG Map -->
+            <div id="overview">
+                <div id="map-viewport">
+                    <svg id="tokyo-map" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="0" width="1200" height="900" fill="#d4eef7"/>
+                        <path d="M0 600 Q300 550 500 620 Q700 700 900 640 Q1050 600 1200 650 L1200 900 L0 900Z" fill="#a8d8ea" opacity="0.6"/>
+                        <path d="M0 680 Q200 640 450 700 Q650 760 850 710 Q1000 680 1200 720 L1200 900 L0 900Z" fill="#89c4e1" opacity="0.5"/>
+                        <g class="waves" opacity="0.3">
+                            <path d="M100 750 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
+                            <path d="M300 780 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
+                            <path d="M600 770 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
+                            <path d="M850 740 q20-8 40 0 q20 8 40 0" stroke="#5ba3c9" fill="none" stroke-width="2"/>
                         </g>
-
-                        <!-- Shibuya -->
-                        <g class="area" data-id="shibuya" cursor="pointer">
-                            <path d="M300 370 Q340 350 380 365 Q395 390 380 415 Q350 430 320 420 Q295 405 290 390Z" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/>
-                            <!-- crossing icon -->
-                            <line x1="325" y1="375" x2="355" y2="405" stroke="#f06292" stroke-width="2" opacity="0.6"/>
-                            <line x1="355" y1="375" x2="325" y2="405" stroke="#f06292" stroke-width="2" opacity="0.6"/>
-                            <circle cx="340" cy="390" r="6" fill="#f06292" opacity="0.4"/>
-                            <text x="340" y="418" text-anchor="middle" class="area-label">Shibuya</text>
+                        <path d="M0 0 L1200 0 L1200 580 Q1050 540 900 580 Q700 640 500 560 Q300 490 150 540 Q70 570 0 550Z" fill="#e8f5e9"/>
+                        <ellipse cx="460" cy="220" rx="50" ry="30" fill="#a5d6a7" opacity="0.5"/>
+                        <ellipse cx="620" cy="140" rx="40" ry="25" fill="#a5d6a7" opacity="0.5"/>
+                        <g opacity="0.35">
+                            <ellipse cx="520" cy="340" rx="250" ry="180" fill="none" stroke="#43a047" stroke-width="4" stroke-dasharray="8 4"/>
+                            <line x1="80" y1="340" x2="800" y2="340" stroke="#e65100" stroke-width="3" stroke-dasharray="6 4"/>
                         </g>
-
-                        <!-- Harajuku -->
-                        <g class="area" data-id="harajuku" cursor="pointer">
-                            <path d="M350 310 Q380 295 410 305 Q420 325 410 345 Q390 355 365 350 Q345 340 340 325Z" fill="#e1bee7" stroke="#ab47bc" stroke-width="2"/>
-                            <!-- star icon -->
-                            <polygon points="385,312 388,320 396,320 390,326 392,334 385,329 378,334 380,326 374,320 382,320" fill="#ab47bc" opacity="0.5"/>
-                            <text x="383" y="348" text-anchor="middle" class="area-label">Harajuku</text>
+                        <g id="areas">
+                            <g class="area" data-id="shinjuku" cursor="pointer"><path d="M280 280 Q310 260 350 270 Q370 290 360 320 Q340 340 310 340 Q280 330 270 310Z" fill="#ffccbc" stroke="#ff8a65" stroke-width="2"/><rect x="300" y="278" width="8" height="30" rx="2" fill="#ff8a65" opacity="0.7"/><rect x="312" y="272" width="8" height="36" rx="2" fill="#ff8a65" opacity="0.7"/><rect x="324" y="282" width="8" height="26" rx="2" fill="#ff8a65" opacity="0.7"/><text x="315" y="325" text-anchor="middle" class="area-label">Shinjuku</text></g>
+                            <g class="area" data-id="shibuya" cursor="pointer"><path d="M300 370 Q340 350 380 365 Q395 390 380 415 Q350 430 320 420 Q295 405 290 390Z" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/><line x1="325" y1="375" x2="355" y2="405" stroke="#f06292" stroke-width="2" opacity="0.6"/><line x1="355" y1="375" x2="325" y2="405" stroke="#f06292" stroke-width="2" opacity="0.6"/><text x="340" y="418" text-anchor="middle" class="area-label">Shibuya</text></g>
+                            <g class="area" data-id="harajuku" cursor="pointer"><path d="M350 310 Q380 295 410 305 Q420 325 410 345 Q390 355 365 350 Q345 340 340 325Z" fill="#e1bee7" stroke="#ab47bc" stroke-width="2"/><polygon points="385,312 388,320 396,320 390,326 392,334 385,329 378,334 380,326 374,320 382,320" fill="#ab47bc" opacity="0.5"/><text x="383" y="348" text-anchor="middle" class="area-label">Harajuku</text></g>
+                            <g class="area" data-id="ikebukuro" cursor="pointer"><path d="M350 180 Q385 165 420 175 Q435 200 420 225 Q395 235 365 228 Q340 215 340 198Z" fill="#ffe0b2" stroke="#ffa726" stroke-width="2"/><rect x="375" y="185" width="10" height="25" rx="2" fill="#ffa726" opacity="0.6"/><rect x="390" y="180" width="10" height="30" rx="2" fill="#ffa726" opacity="0.6"/><text x="385" y="222" text-anchor="middle" class="area-label">Ikebukuro</text></g>
+                            <g class="area" data-id="ueno" cursor="pointer"><path d="M540 200 Q575 180 615 195 Q630 220 615 250 Q585 262 555 252 Q535 238 530 218Z" fill="#c8e6c9" stroke="#66bb6a" stroke-width="2"/><circle cx="565" cy="215" r="8" fill="#66bb6a" opacity="0.5"/><circle cx="580" cy="210" r="10" fill="#66bb6a" opacity="0.4"/><circle cx="595" cy="218" r="7" fill="#66bb6a" opacity="0.5"/><text x="578" y="255" text-anchor="middle" class="area-label">Ueno</text></g>
+                            <g class="area" data-id="akihabara" cursor="pointer"><path d="M560 270 Q590 255 625 265 Q640 290 625 315 Q600 325 575 318 Q555 305 550 288Z" fill="#bbdefb" stroke="#42a5f5" stroke-width="2"/><polygon points="592,275 598,290 593,290 599,308 590,293 595,293 589,278" fill="#42a5f5" opacity="0.6"/><text x="593" y="318" text-anchor="middle" class="area-label">Akihabara</text></g>
+                            <g class="area" data-id="tokyo-station" cursor="pointer"><path d="M580 330 Q620 315 660 328 Q675 355 660 380 Q630 392 600 385 Q575 370 572 350Z" fill="#fff9c4" stroke="#fdd835" stroke-width="2"/><rect x="608" y="338" width="24" height="18" rx="3" fill="#fdd835" opacity="0.6"/><path d="M606 338 L620 328 L634 338" fill="#fdd835" opacity="0.5"/><text x="620" y="378" text-anchor="middle" class="area-label">Tokyo Sta.</text></g>
+                            <g class="area" data-id="ginza" cursor="pointer"><path d="M620 400 Q655 385 690 398 Q705 425 690 450 Q660 460 635 452 Q615 438 612 420Z" fill="#f0f4c3" stroke="#c0ca33" stroke-width="2"/><polygon points="660,405 668,418 660,431 652,418" fill="#c0ca33" opacity="0.5"/><text x="658" y="452" text-anchor="middle" class="area-label">Ginza</text></g>
+                            <g class="area" data-id="roppongi" cursor="pointer"><path d="M420 420 Q455 405 490 418 Q505 445 490 470 Q460 480 435 472 Q415 458 412 440Z" fill="#d1c4e9" stroke="#7e57c2" stroke-width="2"/><path d="M455 418 L460 460 L450 460Z" fill="#7e57c2" opacity="0.5"/><text x="458" y="475" text-anchor="middle" class="area-label">Roppongi</text></g>
+                            <g class="area" data-id="asakusa" cursor="pointer"><path d="M640 200 Q675 185 710 198 Q725 225 710 252 Q680 262 655 255 Q635 240 632 220Z" fill="#ffcdd2" stroke="#ef5350" stroke-width="2"/><line x1="665" y1="210" x2="695" y2="210" stroke="#ef5350" stroke-width="3" opacity="0.6"/><line x1="670" y1="210" x2="670" y2="240" stroke="#ef5350" stroke-width="2" opacity="0.6"/><line x1="690" y1="210" x2="690" y2="240" stroke="#ef5350" stroke-width="2" opacity="0.6"/><text x="678" y="255" text-anchor="middle" class="area-label">Asakusa</text></g>
+                            <g class="area" data-id="odaiba" cursor="pointer"><path d="M750 530 Q790 510 835 525 Q855 555 835 585 Q800 598 770 588 Q745 572 740 552Z" fill="#b2ebf2" stroke="#00acc1" stroke-width="2"/><circle cx="793" cy="548" r="15" fill="none" stroke="#00acc1" stroke-width="2" opacity="0.5"/><circle cx="793" cy="548" r="3" fill="#00acc1" opacity="0.5"/><text x="793" y="588" text-anchor="middle" class="area-label">Odaiba</text></g>
+                            <g class="area" data-id="shimokitazawa" cursor="pointer"><path d="M200 380 Q230 365 260 375 Q272 398 260 420 Q235 428 215 422 Q198 408 195 395Z" fill="#dcedc8" stroke="#8bc34a" stroke-width="2"/><circle cx="230" cy="400" r="5" fill="#8bc34a" opacity="0.5"/><text x="232" y="423" text-anchor="middle" class="area-label small">Shimokita</text></g>
+                            <g class="area" data-id="tsukiji" cursor="pointer"><path d="M670 450 Q700 440 725 450 Q735 470 725 490 Q700 497 680 490 Q665 478 663 465Z" fill="#ffe0b2" stroke="#ff9800" stroke-width="2"/><ellipse cx="700" cy="467" rx="12" ry="6" fill="#ff9800" opacity="0.4"/><text x="698" y="492" text-anchor="middle" class="area-label">Tsukiji</text></g>
+                            <g class="area" data-id="nakameguro" cursor="pointer"><path d="M340 450 Q368 438 395 448 Q407 470 395 492 Q370 500 348 493 Q333 478 335 462Z" fill="#f8bbd0" stroke="#e91e63" stroke-width="2"/><circle cx="368" cy="462" r="4" fill="#e91e63" opacity="0.4"/><circle cx="362" cy="456" r="4" fill="#e91e63" opacity="0.3"/><circle cx="374" cy="456" r="4" fill="#e91e63" opacity="0.3"/><text x="368" y="495" text-anchor="middle" class="area-label small">Nakameguro</text></g>
                         </g>
-
-                        <!-- Ikebukuro -->
-                        <g class="area" data-id="ikebukuro" cursor="pointer">
-                            <path d="M350 180 Q385 165 420 175 Q435 200 420 225 Q395 235 365 228 Q340 215 340 198Z" fill="#ffe0b2" stroke="#ffa726" stroke-width="2"/>
-                            <rect x="375" y="185" width="10" height="25" rx="2" fill="#ffa726" opacity="0.6"/>
-                            <rect x="390" y="180" width="10" height="30" rx="2" fill="#ffa726" opacity="0.6"/>
-                            <text x="385" y="222" text-anchor="middle" class="area-label">Ikebukuro</text>
+                        <g class="clouds" opacity="0.3">
+                            <ellipse cx="100" cy="80" rx="40" ry="18" fill="#fff"/><ellipse cx="130" cy="75" rx="30" ry="15" fill="#fff"/>
+                            <ellipse cx="900" cy="60" rx="45" ry="20" fill="#fff"/><ellipse cx="935" cy="55" rx="30" ry="14" fill="#fff"/>
                         </g>
-
-                        <!-- Ueno -->
-                        <g class="area" data-id="ueno" cursor="pointer">
-                            <path d="M540 200 Q575 180 615 195 Q630 220 615 250 Q585 262 555 252 Q535 238 530 218Z" fill="#c8e6c9" stroke="#66bb6a" stroke-width="2"/>
-                            <!-- tree icons -->
-                            <circle cx="565" cy="215" r="8" fill="#66bb6a" opacity="0.5"/>
-                            <circle cx="580" cy="210" r="10" fill="#66bb6a" opacity="0.4"/>
-                            <circle cx="595" cy="218" r="7" fill="#66bb6a" opacity="0.5"/>
-                            <rect x="577" y="220" width="3" height="10" fill="#8d6e63" opacity="0.5"/>
-                            <text x="578" y="255" text-anchor="middle" class="area-label">Ueno</text>
-                        </g>
-
-                        <!-- Akihabara -->
-                        <g class="area" data-id="akihabara" cursor="pointer">
-                            <path d="M560 270 Q590 255 625 265 Q640 290 625 315 Q600 325 575 318 Q555 305 550 288Z" fill="#bbdefb" stroke="#42a5f5" stroke-width="2"/>
-                            <!-- lightning bolt icon -->
-                            <polygon points="592,275 598,290 593,290 599,308 590,293 595,293 589,278" fill="#42a5f5" opacity="0.6"/>
-                            <text x="593" y="318" text-anchor="middle" class="area-label">Akihabara</text>
-                        </g>
-
-                        <!-- Tokyo Station / Marunouchi -->
-                        <g class="area" data-id="tokyo-station" cursor="pointer">
-                            <path d="M580 330 Q620 315 660 328 Q675 355 660 380 Q630 392 600 385 Q575 370 572 350Z" fill="#fff9c4" stroke="#fdd835" stroke-width="2"/>
-                            <!-- station building -->
-                            <rect x="608" y="338" width="24" height="18" rx="3" fill="#fdd835" opacity="0.6"/>
-                            <rect x="612" y="342" width="5" height="8" rx="1" fill="#fff" opacity="0.7"/>
-                            <rect x="621" y="342" width="5" height="8" rx="1" fill="#fff" opacity="0.7"/>
-                            <path d="M606 338 L620 328 L634 338" fill="#fdd835" opacity="0.5"/>
-                            <text x="620" y="378" text-anchor="middle" class="area-label">Tokyo Sta.</text>
-                        </g>
-
-                        <!-- Ginza -->
-                        <g class="area" data-id="ginza" cursor="pointer">
-                            <path d="M620 400 Q655 385 690 398 Q705 425 690 450 Q660 460 635 452 Q615 438 612 420Z" fill="#f0f4c3" stroke="#c0ca33" stroke-width="2"/>
-                            <!-- diamond icon -->
-                            <polygon points="660,405 668,418 660,431 652,418" fill="#c0ca33" opacity="0.5" stroke="#c0ca33" stroke-width="1"/>
-                            <text x="658" y="452" text-anchor="middle" class="area-label">Ginza</text>
-                        </g>
-
-                        <!-- Roppongi -->
-                        <g class="area" data-id="roppongi" cursor="pointer">
-                            <path d="M420 420 Q455 405 490 418 Q505 445 490 470 Q460 480 435 472 Q415 458 412 440Z" fill="#d1c4e9" stroke="#7e57c2" stroke-width="2"/>
-                            <!-- tower icon -->
-                            <path d="M455 418 L460 460 L450 460Z" fill="#7e57c2" opacity="0.5"/>
-                            <line x1="455" y1="418" x2="455" y2="410" stroke="#7e57c2" stroke-width="2" opacity="0.5"/>
-                            <text x="458" y="475" text-anchor="middle" class="area-label">Roppongi</text>
-                        </g>
-
-                        <!-- Asakusa -->
-                        <g class="area" data-id="asakusa" cursor="pointer">
-                            <path d="M640 200 Q675 185 710 198 Q725 225 710 252 Q680 262 655 255 Q635 240 632 220Z" fill="#ffcdd2" stroke="#ef5350" stroke-width="2"/>
-                            <!-- torii gate icon -->
-                            <line x1="665" y1="210" x2="695" y2="210" stroke="#ef5350" stroke-width="3" opacity="0.6"/>
-                            <line x1="670" y1="210" x2="670" y2="240" stroke="#ef5350" stroke-width="2" opacity="0.6"/>
-                            <line x1="690" y1="210" x2="690" y2="240" stroke="#ef5350" stroke-width="2" opacity="0.6"/>
-                            <line x1="663" y1="220" x2="697" y2="220" stroke="#ef5350" stroke-width="2" opacity="0.6"/>
-                            <text x="678" y="255" text-anchor="middle" class="area-label">Asakusa</text>
-                        </g>
-
-                        <!-- Odaiba -->
-                        <g class="area" data-id="odaiba" cursor="pointer">
-                            <path d="M750 530 Q790 510 835 525 Q855 555 835 585 Q800 598 770 588 Q745 572 740 552Z" fill="#b2ebf2" stroke="#00acc1" stroke-width="2"/>
-                            <!-- ferris wheel icon -->
-                            <circle cx="793" cy="548" r="15" fill="none" stroke="#00acc1" stroke-width="2" opacity="0.5"/>
-                            <circle cx="793" cy="548" r="3" fill="#00acc1" opacity="0.5"/>
-                            <line x1="793" y1="533" x2="793" y2="563" stroke="#00acc1" stroke-width="1" opacity="0.4"/>
-                            <line x1="778" y1="548" x2="808" y2="548" stroke="#00acc1" stroke-width="1" opacity="0.4"/>
-                            <text x="793" y="588" text-anchor="middle" class="area-label">Odaiba</text>
-                        </g>
-
-                        <!-- Shimokitazawa -->
-                        <g class="area" data-id="shimokitazawa" cursor="pointer">
-                            <path d="M200 380 Q230 365 260 375 Q272 398 260 420 Q235 428 215 422 Q198 408 195 395Z" fill="#dcedc8" stroke="#8bc34a" stroke-width="2"/>
-                            <!-- music note -->
-                            <circle cx="230" cy="400" r="5" fill="#8bc34a" opacity="0.5"/>
-                            <line x1="235" y1="400" x2="235" y2="383" stroke="#8bc34a" stroke-width="2" opacity="0.5"/>
-                            <path d="M235 383 Q242 380 242 387" fill="#8bc34a" opacity="0.5"/>
-                            <text x="232" y="423" text-anchor="middle" class="area-label small">Shimokita</text>
-                        </g>
-
-                        <!-- Tsukiji -->
-                        <g class="area" data-id="tsukiji" cursor="pointer">
-                            <path d="M670 450 Q700 440 725 450 Q735 470 725 490 Q700 497 680 490 Q665 478 663 465Z" fill="#ffe0b2" stroke="#ff9800" stroke-width="2"/>
-                            <!-- fish icon -->
-                            <ellipse cx="700" cy="467" rx="12" ry="6" fill="#ff9800" opacity="0.4"/>
-                            <path d="M713 467 L720 460 L720 474Z" fill="#ff9800" opacity="0.4"/>
-                            <text x="698" y="492" text-anchor="middle" class="area-label">Tsukiji</text>
-                        </g>
-
-                        <!-- Nakameguro -->
-                        <g class="area" data-id="nakameguro" cursor="pointer">
-                            <path d="M340 450 Q368 438 395 448 Q407 470 395 492 Q370 500 348 493 Q333 478 335 462Z" fill="#f8bbd0" stroke="#e91e63" stroke-width="2"/>
-                            <!-- cherry blossom -->
-                            <circle cx="368" cy="462" r="4" fill="#e91e63" opacity="0.4"/>
-                            <circle cx="362" cy="456" r="4" fill="#e91e63" opacity="0.3"/>
-                            <circle cx="374" cy="456" r="4" fill="#e91e63" opacity="0.3"/>
-                            <circle cx="362" cy="468" r="4" fill="#e91e63" opacity="0.3"/>
-                            <circle cx="374" cy="468" r="4" fill="#e91e63" opacity="0.3"/>
-                            <text x="368" y="495" text-anchor="middle" class="area-label small">Nakameguro</text>
-                        </g>
-                    </g>
-
-                    <!-- cute clouds -->
-                    <g class="clouds" opacity="0.3">
-                        <ellipse cx="100" cy="80" rx="40" ry="18" fill="#fff"/>
-                        <ellipse cx="130" cy="75" rx="30" ry="15" fill="#fff"/>
-                        <ellipse cx="900" cy="60" rx="45" ry="20" fill="#fff"/>
-                        <ellipse cx="935" cy="55" rx="30" ry="14" fill="#fff"/>
-                        <ellipse cx="550" cy="50" rx="35" ry="16" fill="#fff"/>
-                    </g>
-
-                    <!-- compass -->
-                    <g transform="translate(1100, 80)" opacity="0.5">
-                        <circle cx="0" cy="0" r="28" fill="#fff" stroke="#666" stroke-width="1.5"/>
-                        <text x="0" y="-12" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">N</text>
-                        <polygon points="0,-8 -4,4 4,4" fill="#e53935"/>
-                        <polygon points="0,8 -4,-4 4,-4" fill="#666"/>
-                    </g>
-
-                    <!-- "Tokyo Bay" label -->
-                    <text x="600" y="760" text-anchor="middle" font-size="28" fill="#5ba3c9" opacity="0.5" font-style="italic" font-family="Georgia, serif">Tokyo Bay</text>
-                </svg>
+                        <g transform="translate(1100, 80)" opacity="0.5"><circle cx="0" cy="0" r="28" fill="#fff" stroke="#666" stroke-width="1.5"/><text x="0" y="-12" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">N</text><polygon points="0,-8 -4,4 4,4" fill="#e53935"/><polygon points="0,8 -4,-4 4,-4" fill="#666"/></g>
+                        <text x="600" y="760" text-anchor="middle" font-size="28" fill="#5ba3c9" opacity="0.5" font-style="italic" font-family="Georgia,serif">Tokyo Bay</text>
+                    </svg>
+                </div>
+                <div id="map-controls">
+                    <button id="zoom-in" title="Zoom in">+</button>
+                    <button id="zoom-out" title="Zoom out">&minus;</button>
+                    <button id="zoom-reset" title="Reset view">&#x21BA;</button>
+                </div>
             </div>
 
-            <!-- Map controls -->
-            <div id="map-controls">
-                <button id="zoom-in" title="Zoom in">+</button>
-                <button id="zoom-out" title="Zoom out">&minus;</button>
-                <button id="zoom-reset" title="Reset view">&#x21BA;</button>
+            <!-- Detail: Grid builder -->
+            <div id="detail">
+                <div id="grid-wrapper">
+                    <div id="grid"></div>
+                </div>
             </div>
-
-            <!-- Info popup -->
-            <div id="info-popup" class="hidden">
-                <button id="popup-close">&times;</button>
-                <h2 id="popup-title"></h2>
-                <p id="popup-subtitle"></p>
-                <p id="popup-desc"></p>
-                <div id="popup-tags"></div>
-            </div>
-
-            <!-- Coordinates display -->
-            <div id="coords"></div>
         </div>
     </div>
     <script src="app.js"></script>
